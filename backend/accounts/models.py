@@ -17,7 +17,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, password=None, **extra):
-        extra.update(is_staff=True, is_superuser=True, role=User.Role.ADMIN)
+        extra.update(is_staff=True, is_superuser=True, role=User.Role.ADMIN, email_verified=True)
         return self.create_user(email, password, **extra)
 
 
@@ -28,14 +28,26 @@ class User(AbstractUser):
         GATE_STAFF = "gate_staff"
         ADMIN = "admin"
 
+    class OrganizerStatus(models.TextChoices):
+        PENDING = "pending"
+        APPROVED = "approved"
+        REJECTED = "rejected"
+        SUSPENDED = "suspended"
+
     username = None
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.ATTENDEE)
+    organizer_status = models.CharField(max_length=10, choices=OrganizerStatus.choices, blank=True)
+    email_verified = models.BooleanField(default=False)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
     objects = UserManager()
+
+    @property
+    def is_approved_organizer(self):
+        return self.role == self.Role.ORGANIZER and self.organizer_status == self.OrganizerStatus.APPROVED
 
     def save(self, *args, **kwargs):
         self.email = self.email.lower()  # one account per address, whatever the case

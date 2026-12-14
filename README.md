@@ -40,7 +40,7 @@ npm install
 npm run dev
 ```
 
-App: http://localhost:3000. Django admin: http://localhost:8000/admin/ (create a login with `createsuperuser`).
+App: http://localhost:3000. Django admin: http://localhost:8000/admin/ (create a login with `createsuperuser`). Approve organizers there: Users, select, then the "Approve organizers" action. Verification and reset emails print in the Django terminal.
 
 ## Test
 
