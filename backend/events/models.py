@@ -32,6 +32,8 @@ class Event(models.Model):
     banner = models.ImageField(upload_to="banners/", blank=True)
     capacity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT)
+    gate_staff = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="gate_events",
+                                        limit_choices_to={"role": "gate_staff"})
 
     class Meta:
         ordering = ["start_at"]
@@ -70,4 +72,11 @@ class TicketTier(models.Model):
 
     @property
     def remaining(self):
-        return self.quantity  # ponytail: Sprint 2 subtracts active holds and sold tickets here
+        # ponytail: two queries per tier, annotate the list query if the catalog gets slow (NFR-01)
+        held = self.holds.filter(expires_at__gt=timezone.now()).aggregate(n=models.Sum("quantity"))["n"] or 0
+        return max(self.quantity - self.taken - held, 0)
+
+    @property
+    def taken(self):
+        """Tickets sold and not cancelled."""
+        return self.bookings.filter(status="confirmed").aggregate(n=models.Count("tickets"))["n"]

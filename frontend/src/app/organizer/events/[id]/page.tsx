@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { dropEmptyBanner, EventFields, localInput, withIso } from "@/components/event-fields";
 import { ActionForm, Field } from "@/components/form";
+import { Promos, Report } from "@/components/sales";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, price, useLoad, when, type EmsEvent } from "@/lib/api";
@@ -42,6 +43,7 @@ export default function ManageEvent() {
         )}
       </div>
       {problem && <p role="alert" className="text-destructive">{problem}</p>}
+      {event.status !== "draft" && <Report eventId={id} />}
       <div className="grid gap-8 md:grid-cols-2">
         {open && (
           <section className="grid content-start gap-3">
@@ -90,6 +92,7 @@ export default function ManageEvent() {
             </ActionForm>
           )}
         </section>
+        {open && <Promos eventId={id} eventStart={event.start_at} />}
       </div>
     </div>
   );

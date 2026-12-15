@@ -67,3 +67,13 @@ export function useLoad<T>(path: string, interval?: number) {
 
 export const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 export const price = (value: string) => (Number(value) === 0 ? "Free" : `Rs. ${Number(value).toLocaleString()}`);
+
+export type Hold = {
+  id: number; event: { id: number; title: string; venue: string; start_at: string };
+  tier: string; quantity: number; expires_at: string; promo: string | null; subtotal: string; total: string;
+};
+export type Booking = {
+  id: number; reference: string; tier: string; total: string; status: string; refund_status: string; can_cancel: boolean;
+  created_at: string; event: { id: number; title: string; venue: string; start_at: string; status: string };
+  tickets: { code: string; cancelled: boolean; checked_in_at: string | null }[];
+};

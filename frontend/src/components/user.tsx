@@ -24,11 +24,13 @@ export function Nav() {
     router.push("/");
   }
   return (
-    <header className="border-b">
+    <header className="border-b print:hidden">
       <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 p-4 text-sm">
         <Link href="/" className="text-base font-semibold">Horizon Events</Link>
         {/* Plain link: the route guard must run on a full request. */}
         {user?.role === "organizer" && <a href="/organizer">My events</a>}
+        {(user?.role === "gate_staff" || user?.organizer_status === "approved") && <a href="/gate">Check-in</a>}
+        {user && <Link href="/bookings">My bookings</Link>}
         <span className="ml-auto" />
         {user ? (
           <>

@@ -42,6 +42,12 @@ npm run dev
 
 App: http://localhost:3000. Django admin: http://localhost:8000/admin/ (create a login with `createsuperuser`). Approve organizers there: Users, select, then the "Approve organizers" action. Verification and reset emails print in the Django terminal.
 
+Gate staff: in Django admin set the user's role to Gate staff, then add them under "Gate staff" on the event.
+
+24-hour reminders: run `uv run --env-file ../.env python manage.py send_reminders` hourly (cron) from `backend/`.
+
+Payments are simulated: any 16-digit card or 10-digit wallet number succeeds, except numbers ending `0002`, which are declined.
+
 ## Test
 
 ```sh

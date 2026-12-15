@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "events",
+    "bookings",
 ]
 
 MIDDLEWARE = [
@@ -91,7 +92,7 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
-    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "hold": "20/min"},
     "NUM_PROXIES": 1,  # Next.js sets X-Forwarded-For
     "EXCEPTION_HANDLER": "config.errors.handler",
 }

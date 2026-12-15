@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from accounts import api as auth
+from bookings import api as bookings
 from events import api as events
 
 
@@ -35,5 +36,18 @@ urlpatterns = [
     re_path(r"^api/organizer/events/(?P<pk>\d+)/(?P<action>publish|cancel)$", events.EventAction.as_view()),
     path("api/organizer/events/<int:pk>/tiers", events.TierCreate.as_view()),
     path("api/organizer/tiers/<int:pk>", events.TierDetail.as_view()),
+    path("api/holds", bookings.HoldCreate.as_view()),
+    path("api/holds/<int:pk>", bookings.HoldDetail.as_view()),
+    path("api/holds/<int:pk>/promo", bookings.HoldPromo.as_view()),
+    path("api/holds/<int:pk>/pay", bookings.HoldPay.as_view()),
+    path("api/bookings", bookings.BookingList.as_view()),
+    path("api/bookings/<int:pk>", bookings.BookingDetail.as_view()),
+    path("api/bookings/<int:pk>/cancel", bookings.BookingCancel.as_view()),
+    path("api/events/<int:pk>/waitlist", bookings.Waitlist.as_view()),
+    path("api/gate/events", bookings.GateEvents.as_view()),
+    path("api/gate/events/<int:pk>/check-in", bookings.GateCheckIn.as_view()),
+    path("api/organizer/events/<int:pk>/report", bookings.Report.as_view()),
+    path("api/organizer/events/<int:pk>/report.csv", bookings.Report.as_view(), {"export": True}),
+    path("api/organizer/events/<int:pk>/promos", bookings.PromoList.as_view()),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),  # DEBUG only
 ]

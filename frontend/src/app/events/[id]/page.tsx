@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 
+import { Buy, WaitlistButton } from "@/components/buy";
 import { Badge } from "@/components/ui/badge";
 import { price, useLoad, when, type EmsEvent } from "@/lib/api";
 
@@ -10,6 +11,8 @@ export default function EventPage() {
   const { data: event, error } = useLoad<EmsEvent>(`events/${id}`, 10000); // live remaining counts
   if (error) return <p>This event is not available.</p>;
   if (!event) return <p>Loading…</p>;
+  const soldOut = event.tiers.length > 0 && event.tiers.every((t) => t.remaining === 0);
+  const onSale = (from: string, to: string) => new Date(from) <= new Date() && new Date() <= new Date(to);
   return (
     <article className="grid gap-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -31,9 +34,11 @@ export default function EventPage() {
             <span className="w-full text-xs text-muted-foreground">
               On sale {when(tier.sales_start)} to {when(tier.sales_end)}
             </span>
+            {tier.remaining > 0 && onSale(tier.sales_start, tier.sales_end) && <Buy eventId={event.id} tier={tier} />}
           </li>
         ))}
       </ul>
+      {soldOut && <WaitlistButton eventId={event.id} />}
     </article>
   );
 }

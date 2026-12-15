@@ -7,6 +7,9 @@ from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.models import User
+from bookings import emails
+
 from .models import Category, Event, TicketTier
 
 MAX_BANNER_BYTES = 2 * 1024 * 1024
@@ -44,6 +47,8 @@ class TierSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"sales_end": "Sales must end after they start."})
         others = event.tiers.exclude(pk=getattr(self.instance, "pk", None)).aggregate(n=Sum("quantity"))["n"] or 0
         quantity = data.get("quantity", getattr(self.instance, "quantity", 0))
+        if self.instance and quantity < self.instance.taken:
+            raise serializers.ValidationError({"quantity": f"{self.instance.taken} tickets are already sold."})
         if others + quantity > event.capacity:
             raise serializers.ValidationError({"quantity": f"Tier quantities exceed the event capacity of {event.capacity}."})
         return data
@@ -176,7 +181,9 @@ class EventAction(APIView):
             else:
                 if status not in (Event.Status.DRAFT, Event.Status.PUBLISHED):
                     raise serializers.ValidationError({"detail": "This event cannot be cancelled."})
-                event.status = Event.Status.CANCELLED  # Sprint 2 emails attendees from here
+                event.status = Event.Status.CANCELLED
+                attendees = User.objects.filter(bookings__tier__event=event, bookings__status="confirmed").distinct()
+                emails.event_cancelled(event, list(attendees))
             event.save(update_fields=["status"])
         return Response(EventSerializer(event).data)
 
@@ -214,6 +221,8 @@ class TierDetail(APIView):
     @transaction.atomic
     def delete(self, request, pk):
         tier = self.get_tier(request, pk)
+        if tier.bookings.exists():
+            raise serializers.ValidationError({"detail": "This tier has bookings and cannot be removed."})
         if tier.event.status == Event.Status.PUBLISHED and tier.event.tiers.count() == 1:
             raise serializers.ValidationError({"detail": "A published event needs at least one tier."})
         tier.delete()
