@@ -214,6 +214,28 @@ class GateAndReportTests(Base):
         self.assertEqual(self.api(organizer, "patch", f"organizer/tiers/{self.tier.pk}", {"quantity": 1}).status_code, 400)
 
 
+class AdminTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_superuser("root@example.com", "s3cure-pass-123")
+
+    def test_rejected_organizer_is_emailed(self):
+        organizer = make_user("new-org@example.com", "organizer", "pending")
+        self.client.force_login(self.admin)
+        self.client.post("/admin/accounts/user/", {"action": "reject", "_selected_action": [organizer.pk, self.ann.pk]})
+        self.assertEqual([m.to for m in mail.outbox], [["new-org@example.com"]])
+
+    def test_admin_sees_sales_and_attendance(self):
+        ticket = self.book(self.ann, 2).tickets.first()
+        services.check_in(self.event, str(ticket.code))
+        self.client.force_login(self.admin)
+        page = self.client.get("/admin/events/event/")
+        row = page.context["cl"].result_list[0]
+        admin_view = page.context["cl"].model_admin
+        self.assertEqual([getattr(admin_view, name)(row) for name in ("sold", "remaining", "revenue", "checked_in")],
+                         [2, 3, Decimal("1000.00"), 1])
+
+
 class OversellTests(TransactionTestCase):
     """NFR-02: real concurrent transactions, so no TestCase wrapper."""
 

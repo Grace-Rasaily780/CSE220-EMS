@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from bookings.reports import csv_response
+from bookings.reports import csv_response, summary
 
 from .models import Category, Event, TicketTier
 
@@ -14,12 +14,34 @@ class TierInline(admin.TabularInline):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ["title", "organizer", "start_at", "status"]
+    list_display = ["title", "organizer", "start_at", "status", "sold", "remaining", "revenue", "checked_in"]
+    list_per_page = 25  # the figures below are queried per row
     list_filter = ["status", "category"]
     search_fields = ["title", "venue"]
     inlines = [TierInline]
     filter_horizontal = ["gate_staff"]
     actions = ["unpublish", "export_sales"]
+
+    def _total(self, event, key):
+        if not hasattr(event, "_summary"):
+            event._summary = summary(event)["totals"]
+        return event._summary[key]
+
+    @admin.display(description="Sold")
+    def sold(self, event):
+        return self._total(event, "sold")
+
+    @admin.display(description="Remaining")
+    def remaining(self, event):
+        return self._total(event, "remaining")
+
+    @admin.display(description="Gross revenue")
+    def revenue(self, event):
+        return self._total(event, "revenue")
+
+    @admin.display(description="Checked in")
+    def checked_in(self, event):
+        return self._total(event, "checked_in")
 
     @admin.action(description="Unpublish (back to draft)")
     def unpublish(self, request, queryset):

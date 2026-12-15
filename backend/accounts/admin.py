@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.core.mail import send_mail
 
 from .models import User
 
@@ -28,7 +29,11 @@ class EmailUserAdmin(UserAdmin):
 
     @admin.action(description="Reject organizers")
     def reject(self, request, queryset):
+        emails = list(queryset.filter(role=User.Role.ORGANIZER).values_list("email", flat=True))
         self._set_status(request, queryset, User.OrganizerStatus.REJECTED)
+        for email in emails:  # one message each, so organizers never see each other's address
+            send_mail("Your organizer account was not approved",
+                      "An administrator reviewed your request and did not approve it.", None, [email], fail_silently=True)
 
     @admin.action(description="Suspend organizers")
     def suspend(self, request, queryset):
