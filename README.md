@@ -24,6 +24,18 @@ CSE 220, Principles of Software Engineering. Client: Horizon Events Pvt. Ltd.
 
 Commit messages start with an artifact ID, for example `[US-01] Add registration page`.
 
+## Contributing
+
+`main` holds the application code and this README. Each member adds their own folders on their own branch (see Team table) and opens a pull request to `main`; a teammate reviews and merges it. Do not push to `main` directly.
+
+| Member | Adds |
+|---|---|
+| Grace Rasaily | `requirements/`, `project-management/`, `report/` |
+| Siddhartha Kohar | `design/`, `presentation/` |
+| Pawan Puri | `testing/` |
+
+Set your own identity before committing: `git config user.name "Your Name"` and `git config user.email "<your GitHub email>"`. Never commit `.env`.
+
 ## Run
 
 ```sh
