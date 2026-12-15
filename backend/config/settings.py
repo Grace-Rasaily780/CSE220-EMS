@@ -102,7 +102,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_THROTTLE_RATES": {"auth": "20/min", "hold": "20/min"},
-    "NUM_PROXIES": 1,  # Next.js sets X-Forwarded-For
+    "NUM_PROXIES": 1,  # the TLS proxy sets X-Forwarded-For and Next.js passes it on
     "EXCEPTION_HANDLER": "config.errors.handler",
 }
 
